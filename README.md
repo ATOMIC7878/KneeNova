@@ -1,4 +1,10 @@
-# React + Vite
+# KneeNova
+
+<img src="project-motion.gif" width="920" alt="A scan marker travels across a stylized knee joint." />
+
+Upload knee MRI studies, view DICOM images and review reports in a React and Python application.
+
+## Frontend tooling
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
