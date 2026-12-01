@@ -2,21 +2,34 @@
 
 <img src="project-motion.gif" width="920" alt="A scan marker travels across a stylized knee joint." />
 
-Upload knee MRI studies, view DICOM images and review reports in a React and Python application.
+KneeNova is a research workspace for exploring knee MRI studies. A user uploads a DICOM archive, picks an image series, inspects its slices and reviews model scores alongside a report. The web viewer and the inference service handle different parts of that process.
 
-## Frontend tooling
+## From study to report
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+<img src="workflow.gif" width="920" alt="KneeNova workflow: Upload, then Select series, then Score, then Review." />
 
-Currently, two official plugins are available:
+1. **Inspect the archive.** The React client sends the file to `/inspect` and lets the user choose a series.
+2. **Select the images.** The client sends the archive and selected series identifier to `/analyze`. The Python service samples slices and resizes the images to 224 × 224.
+3. **Score the series.** A PyTorch model uses EfficientNet-B0 to extract features across slices. Its 12 outputs cover ligament and meniscus findings, osteoarthritis, fluid-related findings and bone injury.
+4. **Review the results.** The viewer and report let a reader examine the images alongside those model outputs. The scores are research outputs and require independent clinical interpretation.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
+The [backend](backend/app.py) expects the trained checkpoint at `backend/models/kneenova_final_best.pth`. Supply the matching checkpoint before starting the service.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+cd backend
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
 
-## Expanding the Oxlint configuration
+In a second terminal, run these commands from the repository root.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```sh
+npm install
+npm run dev
+```
+
+Open the address printed by Vite. The [frontend API client](src/services/api.js) connects to the backend on port 8000. Use a de-identified study for a demonstration.
+
+[Related project documentation](https://github.com/Zameer17/KneeNova)
